@@ -1,13 +1,9 @@
-# ============================================================
-#  FUTEBOL MIPS (MVP) - MARS
-# ============================================================
-
 .eqv N_TURNOS   6
 .eqv MIN_TURNO  15
 .eqv PAUSA_MS   1500
 
 .data
-# --- Mensagens gerais e placar ---
+# Mensagens gerais e placar
 s_titulo:   .asciiz "=== FUTEBOL MIPS ===\n"
 s_modo:     .asciiz "Modo de teste (sorteios fixos)? 1-Sim 2-Nao 0-Sair: "
 s_acao:     .asciiz "Acao (0 = sair): "
@@ -28,13 +24,13 @@ s_traco:    .asciiz " - "
 s_abre:     .asciiz " ("
 s_fecha:    .asciiz "%)\n"
 
-# --- Textos dos lances ---
+# lances
 s_ev0:  .asciiz "\n> CONTRA-ATAQUE! A defesa adversaria esta desarrumada.\n"
 s_ev1:  .asciiz "\n> FALTA NA ENTRADA DA AREA!\n"
 s_ev2:  .asciiz "\n> PERIGO! O adversario esta invadindo sua area!\n"
 s_ev3:  .asciiz "\n> ESCANTEIO PARA O SEU TIME!\n"
 
-# --- Textos das jogadas ---
+# jogadas
 s_j00:  .asciiz "Tocar rapido"
 s_j01:  .asciiz "Chutar de longe"
 s_j10:  .asciiz "Bater direto pro gol"
@@ -44,7 +40,7 @@ s_j21:  .asciiz "Tentar desarmar limpo"
 s_j30:  .asciiz "Cobrar na area"
 s_j31:  .asciiz "Jogada ensaiada curta"
 
-# --- Textos de sucesso e falha ---
+# Textos de sucesso e falha
 s_ok00: .asciiz "GOL LINDISSIMO DE PASSE!\n"
 s_ok01: .asciiz "UM GOLACO DE FORA DA AREA!\n"
 s_ok10: .asciiz "NA GAVETA! GOL DE FALTA!\n"
@@ -59,7 +55,7 @@ s_f1:   .asciiz "A bola bateu na barreira ou foi para fora.\n"
 s_f2:   .asciiz "VOCE TOMOU UM DRIBLE DESCONCERTANTE... GOL DO ADVERSARIO!\n"
 s_f3:   .asciiz "A zaga afastou o perigo.\n"
 
-# --- Dados alinhados em palavra ---
+# Dados alinhados em palavra
 .align 2
 # estado: [0] gols jogador, [4] gols CPU, [8] cartoes, [12] tempo
 estado:      .word 0, 0, 0, 0
@@ -83,10 +79,8 @@ buf:         .space 16
 .text
 .globl main
 
-# ============================================================
-# TAREFA 1: CONTROLE DO JOGO (main) E ENTRADA (lerOpcao)
-# ============================================================
 
+#main e leitura de entrada
 main:
     # 1. Mostra titulo e le modo de jogo (0, 1 ou 2)
     la    $a0, s_titulo
@@ -211,11 +205,6 @@ lerOpcao_ok:
     addiu $sp, $sp, 16
     jr    $ra
 
-
-# ============================================================
-# TAREFA 2: SORTEIO, CHANCES E PAUSA (sortear, chanceDe, pausa)
-# ============================================================
-
 # Sorteia numero de 0 a $a2-1 (ou pega de seq[$a0] no modo teste) -> $v0
 sortear:
     la    $t0, modo_teste
@@ -261,9 +250,7 @@ pausa_fim:
     jr    $ra
 
 
-# ============================================================
-# TAREFA 3: REGRAS DO TURNO (jogarTurno, aplicarResultado)
-# ============================================================
+#jogarTurno onde chama as funções
 
 # Executa 1 turno ($a0 = turno) -> $v0 = 0 se saiu, 1 se continuou
 jogarTurno:
@@ -328,7 +315,7 @@ jogarTurno_fim:
     addiu $sp, $sp, 20
     jr    $ra
 
-# Narra resultado ($a0 = evento, $a1 = jogada, $a2 = sucesso) e atualiza estado
+#aplicarResultado: Narra resultado ($a0 = evento, $a1 = jogada, $a2 = sucesso) e atualiza estado
 aplicarResultado:
     move  $t0, $a0
 
@@ -404,11 +391,6 @@ ataque_cpu:
     addi  $t8, $t8, 1
     sw    $t8, 4($t7)
     jr    $ra
-
-
-# ============================================================
-# TAREFA 4: TELAS E MENSAGENS (imprimirPlacar, Evento, Resultado)
-# ============================================================
 
 # Imprime tempo, placar e cartoes lendo o vetor estado
 imprimirPlacar:
