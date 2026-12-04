@@ -252,68 +252,74 @@ pausa_fim:
 
 #jogarTurno onde chama as funções
 
-# Executa 1 turno ($a0 = turno) -> $v0 = 0 se saiu, 1 se continuou
+#aqui eh onde as funções são chamadas para o jogo funcionar
+
 jogarTurno:
-    addiu $sp, $sp, -20
-    sw    $ra, 0($sp)
-    sw    $s0, 4($sp)          # turno
-    sw    $s1, 8($sp)          # evento
-    sw    $s2, 12($sp)         # sorteio
-    sw    $s3, 16($sp)         # jogada
+#s0 eh o turno
+#s1 eh o evento
+#s2 eh o sorteio da chance de sucesso
+#s3 jogada
 
-    move  $s0, $a0
+  addiu $sp, $sp, -20 #alocacao de pilha para armazenamento dos resultados anteriores
+  sw $ra, 0($sp)
+  sw $s0, 4($sp)
+  sw $s1, 8($sp)
+  sw $s2, 12($sp)
+  sw $s3, 16($sp)
 
-    # Sorteia lance (0 a 3) e numero (0 a 99)
-    move  $a0, $s0
-    la    $a1, seq_evento
-    li    $a2, 4
-    jal   sortear
-    move  $s1, $v0
+  move $s0, $a0
 
-    move  $a0, $s0
-    la    $a1, seq_sorteio
-    li    $a2, 100
-    jal   sortear
-    move  $s2, $v0
+  #chamar a funcao sortear para evento
+  la $a1, seq_evento
+  li $a2, 4 
+  jal sortear
+  move $s1, $v0 #move o resultado de sortear que está em $v0 para $s1
 
-    # Mostra lance e le escolha do jogador
-    move  $a0, $s1
-    jal   imprimirEvento
+#chamar a funcao sortear para chance de sucesso ou não
+  move $a0, $s0
+  la $a1, seq_sorteio
+  li $a2, 100
+  jal sortear
+  move $s2, $v0 #armazena resultado
 
-    la    $a0, s_acao
-    li    $a1, 0
-    li    $a2, 2
-    jal   lerOpcao
-    move  $s3, $v0
-    beqz  $s3, jogarTurno_sair
+#imprime o evento atual para p jogador
+  move $a0, $s1 #passa o evento sorteado para $a1 para imprimir as informacoes
+  jal imprimirEvento
 
-    jal   pausa
+ #chamada de lerOpcao 
+  la $a0, s_acao
+  li $a1, 0
+  li $a2, 2
+  jal lerOpcao
 
-    # Verifica se sorteio < chance e aplica resultado
-    move  $a0, $s1
-    move  $a1, $s3
-    jal   chanceDe
-    slt   $t0, $s2, $v0
+  beqz $v0, sair_jogarTurno
 
-    move  $a0, $s1
-    move  $a1, $s3
-    move  $a2, $t0
-    jal   aplicarResultado
+  move $s3, $v0 #jogada do jogador
 
-    li    $v0, 1
-    j     jogarTurno_fim
+  jal pausa
 
-jogarTurno_sair:
-    li    $v0, 0
+  move $a0, $s1
+  move $a1, $s3
+  jal chanceDe
 
-jogarTurno_fim:
-    lw    $ra, 0($sp)
-    lw    $s0, 4($sp)
-    lw    $s1, 8($sp)
-    lw    $s2, 12($sp)
-    lw    $s3, 16($sp)
-    addiu $sp, $sp, 20
-    jr    $ra
+  #testa se sucesso, ou seja, se $s2 < $v0
+  slt $t1, $s2, $v0
+  
+  move $a0, $s1 #evento
+  move $a1, $s3 #jogada escolhida
+  move $a2, $t1 #0 se falha ou 1, se sucesso
+
+  jal aplicarResultado
+  li $v0, 1 #avisa ao main o turno concluido
+  
+  sair_jogarTurno:
+  lw $ra, 0($sp)
+  lw $s0, 4($sp)
+  lw $s1, 8($sp)
+  lw $s2, 12($sp)
+  lw $s3, 16($sp)
+  addiu $sp, $sp, 20
+  jr $ra
 
 #aplicarResultado: Narra resultado ($a0 = evento, $a1 = jogada, $a2 = sucesso) e atualiza estado
 aplicarResultado:
