@@ -1,6 +1,7 @@
 .eqv N_TURNOS   6
 .eqv MIN_TURNO  15
 .eqv PAUSA_MS   1500
+.eqv CHANCE_CPU 60
 
 .data
 # Mensagens gerais e placar
@@ -23,6 +24,10 @@ s_seta:     .asciiz "\n>>> "
 s_traco:    .asciiz " - "
 s_abre:     .asciiz " ("
 s_fecha:    .asciiz "%)\n"
+#expulsão
+s_sem_jogador: .asciiz "\nJogador expulso! Simulando restante da partida.\n"
+s_cpu_gol:     .asciiz "\nO adversario marcou um gol!\n"
+s_cpu_erro:    .asciiz "\nO adversario atacou, mas nao marcou.\n"
 
 # lances
 s_ev0:  .asciiz "\n> CONTRA-ATAQUE! A defesa adversaria esta desarrumada.\n"
@@ -129,7 +134,14 @@ main_loop:
     sw    $t1, 12($t0)
 
     addi  $s0, $s0, 1          # turno++
+    jal   verificarExpulsao
+    bnez  $v0, main_expulsao
     j     main_loop
+
+main_expulsao:
+    move  $a0, $s0
+    jal   simularRestantePartida
+    j     main_fim
 
     # 4. Encerramentos possiveis
 main_saiu:
@@ -364,7 +376,6 @@ falta_tatica:
     lw    $t1, 4($t9)
     addi  $t1, $t1, 1
     sw    $t1, 4($t9)
-    sw    $zero, 8($t9)
     jr    $ra
 
 amarelo:
@@ -535,4 +546,67 @@ resultado_perdeu:
     li    $v0, 4
     la    $a0, s_perdeu
     syscall
+    jr    $ra
+
+
+# Verifica se o jogador foi expulso
+verificarExpulsao:
+    la   $t0, estado
+    lw   $t1, 8($t0)
+
+    li   $v0, 0
+    blt  $t1, 2, verificar_fim
+    li   $v0, 1
+
+verificar_fim:
+    jr   $ra
+
+
+# Simula os turnos restantes apos a expulsao
+# $a0 = proximo turno
+simularRestantePartida:
+    addiu $sp, $sp, -8
+    sw    $ra, 0($sp)
+    sw    $s0, 4($sp)
+    move  $s0, $a0
+    la    $a0, s_sem_jogador
+    li    $v0, 4
+    syscall
+
+simular_loop:
+    bge   $s0, N_TURNOS, simular_fim
+    jal   imprimirPlacar
+    # Sorteia um numero entre 0 e 99
+    move  $a0, $s0
+    la    $a1, seq_sorteio
+    li    $a2, 100
+    jal   sortear
+    # Verifica se o adversario marcou
+    bge   $v0, CHANCE_CPU, simular_erro
+    jal   ataque_cpu
+    la    $a0, s_cpu_gol
+    j     simular_avancar
+
+simular_erro:
+    la    $a0, s_cpu_erro
+
+simular_avancar:
+    li    $v0, 4
+    syscall
+    # Avanca 15 minutos
+    la    $t0, estado
+    lw    $t1, 12($t0)
+    addi  $t1, $t1, MIN_TURNO
+    sw    $t1, 12($t0)
+    addi  $s0, $s0, 1
+    # Delay de 3 segundos entre os turnos
+    li    $a0, 3000
+    li    $v0, 32
+    syscall
+    j     simular_loop
+
+simular_fim:
+    lw    $ra, 0($sp)
+    lw    $s0, 4($sp)
+    addiu $sp, $sp, 8
     jr    $ra
