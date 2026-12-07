@@ -9,17 +9,6 @@ placar, cartões, tempo e moral do time, e desenha o placar no Bitmap Display.
 Trabalho **CRIATHON MIPS** da disciplina Arquitetura e Organização de
 Computadores (ICT Unifesp, Profa. Denise Stringhini).
 
-**Versão:** 1.0 (entrega final, 07/12/2026)
-
-## Integrantes
-
-| Nome | RA |
-| --- | --- |
-| Breno Fernandes Figueiredo | 168510 |
-| César Resende Saphá | 171324 |
-| Iago Samuel Ayres de Lima | 168774 |
-| Kaylan Dias Ribeiro | 170346 |
-
 ## Como executar
 
 1. Baixe o MARS 4.5 (`Mars4_5.jar`) e abra com Java instalado.
@@ -153,6 +142,20 @@ Acao (0 = sair): 1
 Os testes estão em [docs/testes.md](docs/testes.md). Para repeti-los, escolha
 o modo `1` no início: os lances e sorteios de cada turno vêm dos vetores
 `seq_evento = 0, 2, 1, 5, 4, 3` e `seq_sorteio = 59, 70, 45, 30, 25, 60`.
+## Vídeo
+link:
+
+## Participação dos Integrantes
+| Nome | RA | Contribuição |
+| --- | --- | --- |
+| Breno Fernandes Figueiredo | 168510 | Imprimir resultado da partida, imprimir placar na saída do código, placar no bitmap, expulsão definitiva e simulação do restante da partida |
+| César Resende Saphá | 171324 | Código inicial em C, Vídeo |
+| Iago Samuel Ayres de Lima | 168774 | Estruturação inicial da ideia, Regras do lance: funções de jogarTurno e aplicarResultado, finalização Readme |
+| Kaylan Dias Ribeiro | 170346 | Leitura e Validação de dados, main, sorteio e chances |
+
+## Uso de Inteligência Artificial e Outras Fontes
+Foi utilizada inteligência artificial (Claude e Gemini) durante o desenvolvimento do projeto para guiar a estruturação inicial a partir do código em C da ideia inicial, correção de bugs e consulta de instruções MIPS, além disso, foram utilizados o materiais de funções, vetores e o cartão de referência MIPS disponibilizado pela professora no Google Classroom.
+Para verificar sua correção foi testado manualmente via Mars ou Code Test do Judge.
 
 ## Limitações conhecidas
 
