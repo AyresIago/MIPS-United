@@ -149,7 +149,7 @@ link:
 | Nome | RA | Contribuição |
 | --- | --- | --- |
 | Breno Fernandes Figueiredo | 168510 | Imprimir resultado da partida, imprimir placar na saída do código, placar no bitmap, expulsão definitiva e simulação do restante da partida |
-| César Resende Saphá | 171324 | Código inicial em C, Vídeo |
+| César Resende Saphá | 171324 | Código inicial em C, melhoria nos códigos Imprimir resultado e imprimir placar, imprimir evento, Testes de funcionalidade, README, Vídeo |
 | Iago Samuel Ayres de Lima | 168774 | Estruturação inicial da ideia, Regras do lance: funções de jogarTurno e aplicarResultado, finalização Readme |
 | Kaylan Dias Ribeiro | 170346 | Leitura e Validação de dados, main, sorteio e chances |
 
