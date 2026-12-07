@@ -101,9 +101,7 @@ txt_falha:   .word s_f0, s_f1, s_f2, s_f3, s_f4, s_f5
 
 buf:         .space 16
 
-
-#bitmap
-digitos:
+digitos:  #bitmap
     .byte 7,5,5,5,7  # 0
     .byte 2,6,2,2,7  # 1
     .byte 7,1,7,4,7  # 2
