@@ -1,94 +1,112 @@
-# ============================================================
-#  FUTEBOL MIPS (MVP) - MARS
-# ============================================================
-
-.eqv N_TURNOS   6
-.eqv MIN_TURNO  15
-.eqv PAUSA_MS   1500
+.eqv N_TURNOS    6
+.eqv MIN_TURNO   15
+.eqv PAUSA_MS    1500
+.eqv CHANCE_CPU  60
+.eqv BONUS_MORAL 20
+.eqv PENAL_MORAL -10
+.eqv QTD_EVENTOS 6
 
 .data
-# --- Mensagens gerais e placar ---
-s_titulo:   .asciiz "=== FUTEBOL MIPS ===\n"
-s_modo:     .asciiz "Modo de teste (sorteios fixos)? 1-Sim 2-Nao 0-Sair: "
-s_acao:     .asciiz "Acao (0 = sair): "
-s_invalida: .asciiz "Opcao invalida. Digite um numero de 0 a 2.\n"
-s_tchau:    .asciiz "Ate a proxima!\n"
-s_saiu:     .asciiz "\nPartida encerrada pelo usuario.\n"
-s_linha:    .asciiz "\n=============================\n"
-s_tempo:    .asciiz "  TEMPO: "
-s_min:      .asciiz " MIN\n  JOGADOR "
-s_x:        .asciiz " x "
-s_cpu:      .asciiz " COMPUTADOR\n  Cartoes amarelos: "
-s_venceu:   .asciiz "\nAPITO FINAL! VOCE VENCEU A PARTIDA!\n"
-s_perdeu:   .asciiz "\nAPITO FINAL! VOCE PERDEU...\n"
-s_empate:   .asciiz "\nAPITO FINAL! EMPATE SUADO!\n"
-s_expulso:  .asciiz ">>> SEGUNDO AMARELO! EXPULSAO! O adversario marca de penalti.\n"
-s_seta:     .asciiz "\n>>> "
-s_traco:    .asciiz " - "
-s_abre:     .asciiz " ("
-s_fecha:    .asciiz "%)\n"
+# Mensagens gerais e placar
+s_titulo:       .asciiz "=== FUTEBOL MIPS ===\n"
+s_modo:         .asciiz "Modo de teste (sorteios fixos)? 1-Sim 2-Nao 0-Sair: "
+s_acao:         .asciiz "Acao (0 = sair): "
+s_invalida:     .asciiz "Opcao invalida. Digite um numero de 0 a 2.\n"
+s_tchau:        .asciiz "Ate a proxima!\n"
+s_saiu:         .asciiz "\nPartida encerrada pelo usuario.\n"
+s_linha:        .asciiz "\n=============================\n"
+s_tempo:        .asciiz "  TEMPO: "
+s_min:          .asciiz " MIN\n  JOGADOR "
+s_x:            .asciiz " x "
+s_cpu:          .asciiz " COMPUTADOR\n  Cartoes amarelos: "
+s_moral_alta:   .asciiz "\n  Status: Moral elevada!"
+s_moral_baixa:  .asciiz "\n  Status: Moral baixa!"
+s_venceu:       .asciiz "\nAPITO FINAL! VOCE VENCEU A PARTIDA!\n"
+s_perdeu:       .asciiz "\nAPITO FINAL! VOCE PERDEU...\n"
+s_empate:       .asciiz "\nAPITO FINAL! EMPATE SUADO!\n"
+s_expulso:      .asciiz ">>> SEGUNDO AMARELO! EXPULSAO! O adversario marca de penalti.\n"
+s_ganhou_moral: .asciiz ">>> GOLACO! A moral do time esta elevada para o proximo lance!\n"
+s_perdeu_moral: .asciiz ">>> O erro abalou a equipe! A moral do time caiu para o proximo lance.\n"
+s_seta:         .asciiz "\n>>> "
+s_traco:        .asciiz " - "
+s_abre:         .asciiz " ("
+s_fecha:        .asciiz "%)\n"
 
-# --- Textos dos lances ---
+# Expulsao
+s_sem_jogador:  .asciiz "\nJogador expulso! Simulando restante da partida.\n"
+s_cpu_gol:      .asciiz "\nO adversario marcou um gol!\n"
+s_cpu_erro:     .asciiz "\nO adversario atacou, mas nao marcou.\n"
+
+# Lances (eventos 0 a 5)
 s_ev0:  .asciiz "\n> CONTRA-ATAQUE! A defesa adversaria esta desarrumada.\n"
 s_ev1:  .asciiz "\n> FALTA NA ENTRADA DA AREA!\n"
 s_ev2:  .asciiz "\n> PERIGO! O adversario esta invadindo sua area!\n"
 s_ev3:  .asciiz "\n> ESCANTEIO PARA O SEU TIME!\n"
+s_ev4:  .asciiz "\n> REBOTE NA ENTRADA DA AREA! A bola sobrou limpa!\n"
+s_ev5:  .asciiz "\n> CONTRA-ATAQUE DO ADVERSARIO! Eles vem em velocidade!\n"
 
-# --- Textos das jogadas ---
+# Jogadas (PADRAO: Opcao 1 = Segura | Opcao 2 = Arriscada / Menor chance)
 s_j00:  .asciiz "Tocar rapido"
 s_j01:  .asciiz "Chutar de longe"
-s_j10:  .asciiz "Bater direto pro gol"
-s_j11:  .asciiz "Cruzar na area"
+s_j10:  .asciiz "Cruzar na area"
+s_j11:  .asciiz "Bater direto pro gol"
 s_j20:  .asciiz "Falta tatica (cartao amarelo)"
 s_j21:  .asciiz "Tentar desarmar limpo"
-s_j30:  .asciiz "Cobrar na area"
-s_j31:  .asciiz "Jogada ensaiada curta"
+s_j30:  .asciiz "Jogada ensaiada curta"
+s_j31:  .asciiz "Cobrar na area"
+s_j40:  .asciiz "Dominar e bater colocado"
+s_j41:  .asciiz "Chutar de primeira (voleio)"
+s_j50:  .asciiz "Puxar camisa (cartao amarelo)"
+s_j51:  .asciiz "Dar carrinho na bola"
 
-# --- Textos de sucesso e falha ---
+# Textos de sucesso (alinhados com a nova ordem das jogadas)
 s_ok00: .asciiz "GOL LINDISSIMO DE PASSE!\n"
 s_ok01: .asciiz "UM GOLACO DE FORA DA AREA!\n"
-s_ok10: .asciiz "NA GAVETA! GOL DE FALTA!\n"
-s_ok11: .asciiz "CABECADA PRO FUNDO DA REDE! GOL!\n"
+s_ok10: .asciiz "CABECADA PRO FUNDO DA REDE! GOL!\n"
+s_ok11: .asciiz "NA GAVETA! GOL DE FALTA!\n"
 s_ok20: .asciiz "Voce parou o ataque, mas tomou CARTAO AMARELO!\n"
 s_ok21: .asciiz "DESARME PERFEITO! Voce recuperou a bola.\n"
-s_ok30: .asciiz "GOL DE CABECA APOS COBRANCA ALTA!\n"
-s_ok31: .asciiz "JOGADA INTELIGENTE! Chute cruzado e GOL!\n"
+s_ok30: .asciiz "JOGADA INTELIGENTE! Chute cruzado e GOL!\n"
+s_ok31: .asciiz "GOL DE CABECA APOS COBRANCA ALTA!\n"
+s_ok40: .asciiz "CHUTE COLOCADO NO CANTINHO! GOL!\n"
+s_ok41: .asciiz "PINTURA! QUE VOLEIO ESPETACULAR! GOL!\n"
+s_ok50: .asciiz "Voce matou o contra-ataque com falta e tomou CARTAO AMARELO!\n"
+s_ok51: .asciiz "CARRINHO CIRURGICO! Bola recuperada sem falta!\n"
 
+# Textos de falha (1 por evento)
 s_f0:   .asciiz "O goleiro defendeu ou a zaga cortou!\n"
 s_f1:   .asciiz "A bola bateu na barreira ou foi para fora.\n"
 s_f2:   .asciiz "VOCE TOMOU UM DRIBLE DESCONCERTANTE... GOL DO ADVERSARIO!\n"
 s_f3:   .asciiz "A zaga afastou o perigo.\n"
+s_f4:   .asciiz "Isolou! A bola subiu demais e foi por cima do gol.\n"
+s_f5:   .asciiz "VOCE ERROU O BOTE... O ADVERSARIO SAIU NA CARA DO GOL E MARCOU!\n"
 
-# --- Dados alinhados em palavra ---
+# Dados alinhados em palavra
 .align 2
-# estado: [0] gols jogador, [4] gols CPU, [8] cartoes, [12] tempo
-estado:      .word 0, 0, 0, 0
+# estado: [0] gols jogador, [4] gols CPU, [8] cartoes, [12] tempo, [16] moral (+20, 0 ou -10)
+estado:      .word 0, 0, 0, 0, 0
 
-# matriz 4x2 de chances (%)
-chances:     .word 60, 30,   40, 50,   100, 60,   40, 55
+# matriz 6x2 de chances (%) -> Coluna 1: Segura | Coluna 2: Arriscada
+chances:     .word 60, 30,   55, 35,   100, 60,   55, 35,   55, 35,   100, 50
 
 # vetores fixos do modo de teste
-seq_evento:  .word 0, 2, 1, 2, 3, 0
-seq_sorteio: .word 59, 70, 45, 30, 50, 60
+seq_evento:  .word 0, 2, 1, 5, 4, 3
+seq_sorteio: .word 59, 70, 45, 30, 25, 60
 modo_teste:  .word 0
 
 # vetores de enderecos das strings
-txt_evento:  .word s_ev0, s_ev1, s_ev2, s_ev3
-txt_jogada:  .word s_j00, s_j01, s_j10, s_j11, s_j20, s_j21, s_j30, s_j31
-txt_sucesso: .word s_ok00, s_ok01, s_ok10, s_ok11, s_ok20, s_ok21, s_ok30, s_ok31
-txt_falha:   .word s_f0, s_f1, s_f2, s_f3
+txt_evento:  .word s_ev0, s_ev1, s_ev2, s_ev3, s_ev4, s_ev5
+txt_jogada:  .word s_j00, s_j01, s_j10, s_j11, s_j20, s_j21, s_j30, s_j31, s_j40, s_j41, s_j50, s_j51
+txt_sucesso: .word s_ok00, s_ok01, s_ok10, s_ok11, s_ok20, s_ok21, s_ok30, s_ok31, s_ok40, s_ok41, s_ok50, s_ok51
+txt_falha:   .word s_f0, s_f1, s_f2, s_f3, s_f4, s_f5
 
 buf:         .space 16
 
 .text
 .globl main
 
-# ============================================================
-# TAREFA 1: CONTROLE DO JOGO (main) E ENTRADA (lerOpcao)
-# ============================================================
-
+# main e leitura de entrada
 main:
-    # 1. Mostra titulo e le modo de jogo (0, 1 ou 2)
     la    $a0, s_titulo
     li    $v0, 4
     syscall
@@ -99,7 +117,6 @@ main:
     jal   lerOpcao
     beqz  $v0, main_tchau      # 0 = encerra antes de comecar
 
-    # 2. Ativa modo de teste (1) ou inicializa sorteio aleatorio (2)
     li    $t0, 1
     bne   $v0, $t0, main_aleat
     la    $t1, modo_teste
@@ -114,7 +131,6 @@ main_aleat:
     li    $v0, 40              # configura gerador aleatorio
     syscall
 
-    # 3. Roda os 6 turnos da partida
 main_jogo:
     li    $s0, 0               # $s0 = turno atual (0 a 5)
 
@@ -135,9 +151,15 @@ main_loop:
     sw    $t1, 12($t0)
 
     addi  $s0, $s0, 1          # turno++
+    jal   verificarExpulsao
+    bnez  $v0, main_expulsao
     j     main_loop
 
-    # 4. Encerramentos possiveis
+main_expulsao:
+    move  $a0, $s0
+    jal   simularRestantePartida
+    j     main_fim
+
 main_saiu:
     jal   imprimirPlacar
     la    $a0, s_saiu
@@ -211,11 +233,6 @@ lerOpcao_ok:
     addiu $sp, $sp, 16
     jr    $ra
 
-
-# ============================================================
-# TAREFA 2: SORTEIO, CHANCES E PAUSA (sortear, chanceDe, pausa)
-# ============================================================
-
 # Sorteia numero de 0 a $a2-1 (ou pega de seq[$a0] no modo teste) -> $v0
 sortear:
     la    $t0, modo_teste
@@ -235,7 +252,7 @@ sortear_aleat:
     move  $v0, $a0
     jr    $ra
 
-# Busca chance (%) na matriz: chances[$a0][$a1 - 1] -> $v0
+# Busca chance (%) na matriz e soma o modificador de moral (entre 0% e 100%) -> $v0
 chanceDe:
     sll   $t0, $a0, 1          # evento * 2
     addi  $t1, $a1, -1         # jogada - 1
@@ -244,7 +261,24 @@ chanceDe:
 
     la    $t2, chances
     add   $t2, $t2, $t0
-    lw    $v0, 0($t2)
+    lw    $v0, 0($t2)          # chance base
+
+    # Soma modificador de moral (estado[4]: +20, 0 ou -10)
+    la    $t2, estado
+    lw    $t3, 16($t2)
+    add   $v0, $v0, $t3
+
+    # Trava no minimo em 0%
+    bge   $v0, $zero, chanceDe_max
+    li    $v0, 0
+
+chanceDe_max:
+    # Trava no maximo em 100%
+    li    $t4, 100
+    ble   $v0, $t4, chanceDe_fim
+    li    $v0, 100
+
+chanceDe_fim:
     jr    $ra
 
 # Espera 1.5s para dar suspense (ignorado no modo de teste)
@@ -260,72 +294,105 @@ pausa:
 pausa_fim:
     jr    $ra
 
-
-# ============================================================
-# TAREFA 3: REGRAS DO TURNO (jogarTurno, aplicarResultado)
-# ============================================================
-
-# Executa 1 turno ($a0 = turno) -> $v0 = 0 se saiu, 1 se continuou
+# Controla cada turno do jogo
 jogarTurno:
-    addiu $sp, $sp, -20
+    addiu $sp, $sp, -24
     sw    $ra, 0($sp)
     sw    $s0, 4($sp)          # turno
     sw    $s1, 8($sp)          # evento
-    sw    $s2, 12($sp)         # sorteio
+    sw    $s2, 12($sp)         # sorteio (0 a 99)
     sw    $s3, 16($sp)         # jogada
+    sw    $s4, 20($sp)         # sucesso (0 ou 1)
 
     move  $s0, $a0
 
-    # Sorteia lance (0 a 3) e numero (0 a 99)
-    move  $a0, $s0
+    # Sortear evento (0 a QTD_EVENTOS - 1)
     la    $a1, seq_evento
-    li    $a2, 4
+    li    $a2, QTD_EVENTOS
     jal   sortear
     move  $s1, $v0
 
+    # Sortear numero de 0 a 99
     move  $a0, $s0
     la    $a1, seq_sorteio
     li    $a2, 100
     jal   sortear
     move  $s2, $v0
 
-    # Mostra lance e le escolha do jogador
+    # Imprime o evento atual para o jogador
     move  $a0, $s1
     jal   imprimirEvento
 
+    # Chamada de lerOpcao
     la    $a0, s_acao
     li    $a1, 0
     li    $a2, 2
     jal   lerOpcao
-    move  $s3, $v0
-    beqz  $s3, jogarTurno_sair
+
+    beqz  $v0, sair_jogarTurno
+
+    move  $s3, $v0             # jogada do jogador
 
     jal   pausa
 
-    # Verifica se sorteio < chance e aplica resultado
     move  $a0, $s1
     move  $a1, $s3
     jal   chanceDe
-    slt   $t0, $s2, $v0
 
-    move  $a0, $s1
-    move  $a1, $s3
-    move  $a2, $t0
+    # Testa se sucesso ($s2 < $v0) e guarda em $s4
+    slt   $s4, $s2, $v0
+
+    move  $a0, $s1             # evento
+    move  $a1, $s3             # jogada escolhida
+    move  $a2, $s4             # 0 se falha ou 1 se sucesso
     jal   aplicarResultado
 
-    li    $v0, 1
-    j     jogarTurno_fim
+    # 1. Zera a moral que estava ativa neste turno
+    la    $t0, estado
+    sw    $zero, 16($t0)
 
-jogarTurno_sair:
-    li    $v0, 0
+    # 2. Se falhou ($s4 == 0), moral cai 10% para o proximo lance
+    beqz  $s4, caiu_moral
 
-jogarTurno_fim:
+    # 3. Se acertou na defesa (eventos 2 ou 5), nao ganha bonus de moral
+    li    $t2, 2
+    beq   $s1, $t2, fim_moral
+    li    $t2, 5
+    beq   $s1, $t2, fim_moral
+
+    # 4. Como toda jogada arriscada e sempre a Opcao 2 ($s3 == 2), basta testar isso!
+    li    $t2, 2
+    beq   $s3, $t2, ganhou_moral
+    j     fim_moral
+
+caiu_moral:
+    li    $t4, PENAL_MORAL
+    sw    $t4, 16($t0)         # estado[4] = -10
+
+    la    $a0, s_perdeu_moral
+    li    $v0, 4
+    syscall
+    j     fim_moral
+
+ganhou_moral:
+    li    $t4, BONUS_MORAL
+    sw    $t4, 16($t0)         # estado[4] = +20
+
+    la    $a0, s_ganhou_moral
+    li    $v0, 4
+    syscall
+
+fim_moral:
+    li    $v0, 1               # avisa ao main o turno concluido
+
+sair_jogarTurno:
     lw    $ra, 0($sp)
     lw    $s0, 4($sp)
     lw    $s1, 8($sp)
     lw    $s2, 12($sp)
     lw    $s3, 16($sp)
-    addiu $sp, $sp, 20
+    lw    $s4, 20($sp)
+    addiu $sp, $sp, 24
     jr    $ra
 
 # Narra resultado ($a0 = evento, $a1 = jogada, $a2 = sucesso) e atualiza estado
@@ -351,7 +418,16 @@ aplicarResultado:
     move  $a0, $t7
     syscall
 
-    bne   $t0, 2, gol_jogador
+    # Verifica se e evento de defesa (evento 2 ou evento 5)
+    li    $t2, 2
+    beq   $t0, $t2, defesa_sucesso
+    li    $t2, 5
+    beq   $t0, $t2, defesa_sucesso
+
+    # Se nao e defesa, e gol do jogador!
+    j     gol_jogador
+
+defesa_sucesso:
     beq   $a1, 1, falta_tatica
     jr    $ra
 
@@ -371,7 +447,6 @@ falta_tatica:
     lw    $t1, 4($t9)
     addi  $t1, $t1, 1
     sw    $t1, 4($t9)
-    sw    $zero, 8($t9)
     jr    $ra
 
 amarelo:
@@ -385,7 +460,6 @@ gol_jogador:
     jr    $ra
 
 falhou:
-    li    $t6, 2
     sll   $t2, $t0, 2
 
     la    $t3, txt_falha
@@ -395,6 +469,10 @@ falhou:
     move  $a0, $t5
     syscall
 
+    # Se falhou na defesa (evento 2 ou evento 5), gol do adversario
+    li    $t6, 2
+    beq   $t0, $t6, ataque_cpu
+    li    $t6, 5
     beq   $t0, $t6, ataque_cpu
     jr    $ra
 
@@ -405,12 +483,7 @@ ataque_cpu:
     sw    $t8, 4($t7)
     jr    $ra
 
-
-# ============================================================
-# TAREFA 4: TELAS E MENSAGENS (imprimirPlacar, Evento, Resultado)
-# ============================================================
-
-# Imprime tempo, placar e cartoes lendo o vetor estado
+# Imprime tempo, placar, cartoes e status de moral lendo o vetor estado
 imprimirPlacar:
     la    $t0, estado
 
@@ -450,13 +523,31 @@ imprimirPlacar:
     li    $v0, 1
     syscall
 
+    # Verifica estado da moral (estado[4]: > 0 elevada, < 0 baixa, == 0 normal)
+    lw    $t1, 16($t0)
+    bgtz  $t1, placar_moral_alta
+    bltz  $t1, placar_moral_baixa
+    j     placar_fim
+
+placar_moral_alta:
+    la    $a0, s_moral_alta
+    li    $v0, 4
+    syscall
+    j     placar_fim
+
+placar_moral_baixa:
+    la    $a0, s_moral_baixa
+    li    $v0, 4
+    syscall
+
+placar_fim:
     la    $a0, s_linha
     li    $v0, 4
     syscall
 
     jr    $ra
 
-# Imprime titulo do lance ($a0) e as 2 opcoes com suas chances
+# Imprime titulo do lance ($a0) e as 2 opcoes com suas chances base
 imprimirEvento:
     addiu $sp, $sp, -12
     sw    $ra, 0($sp)
@@ -500,11 +591,14 @@ imprimirEvento_loop:
     li    $v0, 4
     syscall
 
-    move  $a0, $s0
-    move  $a1, $s1
-    jal   chanceDe
-
-    move  $a0, $v0
+    # Le diretamente da matriz chances para manter o modificador oculto na exibicao
+    sll   $t1, $s0, 1
+    addi  $t2, $s1, -1
+    add   $t1, $t1, $t2
+    sll   $t1, $t1, 2
+    la    $t3, chances
+    add   $t3, $t3, $t1
+    lw    $a0, 0($t3)
     li    $v0, 1
     syscall
 
@@ -547,4 +641,64 @@ resultado_perdeu:
     li    $v0, 4
     la    $a0, s_perdeu
     syscall
+    jr    $ra
+
+# Verifica se o jogador foi expulso
+verificarExpulsao:
+    la   $t0, estado
+    lw   $t1, 8($t0)
+
+    li   $v0, 0
+    blt  $t1, 2, verificar_fim
+    li   $v0, 1
+
+verificar_fim:
+    jr   $ra
+
+# Simula os turnos restantes apos a expulsao ($a0 = proximo turno)
+simularRestantePartida:
+    addiu $sp, $sp, -8
+    sw    $ra, 0($sp)
+    sw    $s0, 4($sp)
+    move  $s0, $a0
+    la    $a0, s_sem_jogador
+    li    $v0, 4
+    syscall
+
+simular_loop:
+    bge   $s0, N_TURNOS, simular_fim
+    jal   imprimirPlacar
+
+    move  $a0, $s0
+    la    $a1, seq_sorteio
+    li    $a2, 100
+    jal   sortear
+
+    bge   $v0, CHANCE_CPU, simular_erro
+    jal   ataque_cpu
+    la    $a0, s_cpu_gol
+    j     simular_avancar
+
+simular_erro:
+    la    $a0, s_cpu_erro
+
+simular_avancar:
+    li    $v0, 4
+    syscall
+
+    la    $t0, estado
+    lw    $t1, 12($t0)
+    addi  $t1, $t1, MIN_TURNO
+    sw    $t1, 12($t0)
+    addi  $s0, $s0, 1
+
+    li    $a0, 3000
+    li    $v0, 32
+    syscall
+    j     simular_loop
+
+simular_fim:
+    lw    $ra, 0($sp)
+    lw    $s0, 4($sp)
+    addiu $sp, $sp, 8
     jr    $ra
