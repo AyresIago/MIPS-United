@@ -1,6 +1,5 @@
 .eqv N_TURNOS    6
 .eqv MIN_TURNO   15
-.eqv PAUSA_MS    1500
 .eqv CHANCE_CPU  60
 .eqv BONUS_MORAL 20
 .eqv PENAL_MORAL -10
@@ -59,7 +58,7 @@ s_j41:  .asciiz "Chutar de primeira (voleio)"
 s_j50:  .asciiz "Puxar camisa (cartao amarelo)"
 s_j51:  .asciiz "Dar carrinho na bola"
 
-# Textos de sucesso (alinhados com a nova ordem das jogadas)
+# Textos de sucesso (alinhados com a ordem das jogadas)
 s_ok00: .asciiz "GOL LINDISSIMO DE PASSE!\n"
 s_ok01: .asciiz "UM GOLACO DE FORA DA AREA!\n"
 s_ok10: .asciiz "CABECADA PRO FUNDO DA REDE! GOL!\n"
@@ -94,7 +93,7 @@ seq_evento:  .word 0, 2, 1, 5, 4, 3
 seq_sorteio: .word 59, 70, 45, 30, 25, 60
 modo_teste:  .word 0
 
-# vetores de enderecos das strings
+# vetores de enderecos das strings (6 eventos, 12 jogadas, 12 sucessos, 6 falhas)
 txt_evento:  .word s_ev0, s_ev1, s_ev2, s_ev3, s_ev4, s_ev5
 txt_jogada:  .word s_j00, s_j01, s_j10, s_j11, s_j20, s_j21, s_j30, s_j31, s_j40, s_j41, s_j50, s_j51
 txt_sucesso: .word s_ok00, s_ok01, s_ok10, s_ok11, s_ok20, s_ok21, s_ok30, s_ok31, s_ok40, s_ok41, s_ok50, s_ok51
@@ -124,9 +123,7 @@ main:
     j     main_jogo
 
 main_aleat:
-    li    $v0, 30              # pega hora do sistema
-    syscall
-    move  $a1, $a0             # usa hora como semente
+    li    $a1, 12345           # semente fixa para rodar sem travar na sandbox
     li    $a0, 0
     li    $v0, 40              # configura gerador aleatorio
     syscall
@@ -281,17 +278,8 @@ chanceDe_max:
 chanceDe_fim:
     jr    $ra
 
-# Espera 1.5s para dar suspense (ignorado no modo de teste)
+# Pausa removida para evitar travamento na sandbox online
 pausa:
-    la    $t0, modo_teste
-    lw    $t1, 0($t0)
-    bnez  $t1, pausa_fim
-
-    li    $a0, PAUSA_MS
-    li    $v0, 32
-    syscall
-
-pausa_fim:
     jr    $ra
 
 # Controla cada turno do jogo
@@ -360,7 +348,7 @@ jogarTurno:
     li    $t2, 5
     beq   $s1, $t2, fim_moral
 
-    # 4. Como toda jogada arriscada e sempre a Opcao 2 ($s3 == 2), basta testar isso!
+    # 4. Como toda jogada arriscada e sempre a Opcao 2 ($s3 == 2), basta testar isso
     li    $t2, 2
     beq   $s3, $t2, ganhou_moral
     j     fim_moral
@@ -691,10 +679,6 @@ simular_avancar:
     addi  $t1, $t1, MIN_TURNO
     sw    $t1, 12($t0)
     addi  $s0, $s0, 1
-
-    li    $a0, 3000
-    li    $v0, 32
-    syscall
     j     simular_loop
 
 simular_fim:
