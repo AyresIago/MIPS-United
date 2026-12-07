@@ -101,6 +101,22 @@ txt_falha:   .word s_f0, s_f1, s_f2, s_f3, s_f4, s_f5
 
 buf:         .space 16
 
+
+#bitmap
+digitos:
+    .byte 7,5,5,5,7  # 0
+    .byte 2,6,2,2,7  # 1
+    .byte 7,1,7,4,7  # 2
+    .byte 7,1,7,1,7  # 3
+    .byte 5,5,7,1,1  # 4
+    .byte 7,4,7,1,7  # 5
+    .byte 7,4,7,5,7  # 6
+    .byte 7,1,1,1,1  # 7
+    .byte 7,5,7,5,7  # 8
+    .byte 7,5,7,1,7  # 9
+    .byte 5,0,2,0,5  # X
+
+
 .text
 .globl main
 
@@ -533,7 +549,7 @@ placar_fim:
     li    $v0, 4
     syscall
 
-    jr    $ra
+    j imprimirPlacarBitmap
 
 # Imprime titulo do lance ($a0) e as 2 opcoes com suas chances base
 imprimirEvento:
@@ -686,3 +702,63 @@ simular_fim:
     lw    $s0, 4($sp)
     addiu $sp, $sp, 8
     jr    $ra
+
+imprimirPlacarBitmap:
+    addiu $sp, $sp, -8
+    sw $ra, 0($sp)
+
+    # Gols do jogador
+    lw $a0, estado
+    li $a1, 72
+    jal desenhar
+
+    # Separador X
+    li $a0, 10
+    li $a1, 88
+    jal desenhar
+
+    # Gols do adversario
+    lw $a0, estado+4
+    li $a1, 104
+    jal desenhar
+
+    lw $ra, 0($sp)
+    addiu $sp, $sp, 8
+    jr $ra
+
+
+# Desenha um digito no Bitmap
+# $a0 = numero
+# $a1 = posicao
+
+desenhar:
+    la $t0, digitos
+    mul $t1, $a0, 5
+    add $t0, $t0, $t1
+
+    li $t2, 0x10040000
+    add $t2, $t2, $a1
+    li $t3, 5
+
+linha:
+    lbu $t4, 0($t0)
+    li $t5, 4
+
+pixel:
+    and $t6, $t4, $t5
+    li $t7, 0
+    beqz $t6, pintar
+    li $t7, 0xFFFFFF
+
+pintar:
+    sw $t7, 0($t2)
+    addi $t2, $t2, 4
+    srl $t5, $t5, 1
+    bnez $t5, pixel
+
+    addi $t2, $t2, 52
+    addi $t0, $t0, 1
+    subi $t3, $t3, 1
+    bnez $t3, linha
+
+    jr $ra
