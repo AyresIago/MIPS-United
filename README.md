@@ -1,39 +1,165 @@
 # Futebol MIPS
 
-Simulador de uma partida de futebol por turnos, escrito em Assembly MIPS para
-o simulador **MARS**. O jogador escolhe uma jogada em cada lance; o programa
-resolve o resultado usando uma matriz de probabilidades e atualiza o placar.
+Simulador de partida de futebol por turnos, escrito em Assembly MIPS para o
+simulador **MARS**. O jogador assume o papel de técnico e decide as jogadas nos
+lances mais importantes de uma partida de 90 minutos. Cada jogada tem uma
+chance de sucesso; o programa sorteia o resultado, narra o lance, atualiza
+placar, cartões, tempo e moral do time, e desenha o placar no Bitmap Display.
+
+Trabalho **CRIATHON MIPS** da disciplina Arquitetura e Organização de
+Computadores (ICT Unifesp, Profa. Denise Stringhini).
+
+**Versão:** 1.0 (entrega final, 07/12/2026)
+
+## Integrantes
+
+| Nome | RA |
+| --- | --- |
+| Breno Fernandes Figueiredo | 168510 |
+| César Resende Saphá | 171324 |
+| Iago Samuel Ayres de Lima | 168774 |
+| Kaylan Dias Ribeiro | 170346 |
 
 ## Como executar
 
-1. Abra `FutebolMIPS.asm` no MARS.
-2. Selecione **Assemble** e depois **Go**.
-3. Escolha um modo:
-   - `1`: modo de teste, com os seis lances e sorteios fixos documentados em
-     [docs/testes.md](docs/testes.md).
-   - `2`: partida aleatoria, com sorteios gerados pelo MARS.
-   - `0`: sair.
-4. Em cada lance, digite `1` ou `2` para escolher uma jogada, ou `0` para
-   encerrar a partida.
+1. Baixe o MARS 4.5 (`Mars4_5.jar`) e abra com Java instalado.
+2. Abra o arquivo principal **`src/FutebolMIPS.asm`** (File > Open).
+3. Configure e conecte o Bitmap Display (seção abaixo).
+4. Clique em **Assemble** (F3) e depois em **Go** (F5).
+5. Interaja pela aba **Run I/O**, na parte de baixo da janela.
 
-As entradas precisam ser um unico digito entre `0` e `2`. Letras, linhas
-vazias e entradas com mais de um caractere sao recusadas.
+Testado no MARS 4.5.
+
+### Configuração rápida para o Bitmap Display do MARS
+
+Abra em **Tools > Bitmap Display**, ajuste os valores e clique em
+**Connect to MIPS** antes de executar:
+
+| Campo | Valor |
+| --- | --- |
+| Unit Width in Pixels | 16 (ou 8) |
+| Unit Height in Pixels | 16 (ou 8) |
+| Display Width in Pixels | 256 (se Unit = 16) ou 128 (se Unit = 8) |
+| Display Height in Pixels | 256 (se Unit = 16) ou 128 (se Unit = 8) |
+| Base address for display | 0x10040000 (heap) |
+
+O Bitmap Display mostra o placar da partida (gols do jogador x gols do
+computador), atualizado a cada turno.
+
+## Comandos
+
+Todas as entradas são **um único dígito**, seguido de Enter.
+
+| Momento | Entrada | Efeito |
+| --- | --- | --- |
+| Início | `1` | Modo de teste: lances e sorteios fixos, para repetir os testes |
+| Início | `2` | Partida com sorteios gerados pelo MARS |
+| Início | `0` | Sai do programa |
+| Em cada lance | `1` | Jogada segura (maior chance) |
+| Em cada lance | `2` | Jogada arriscada (menor chance) |
+| Em cada lance | `0` | Encerra a partida e mostra o placar |
+
+Entradas inválidas (letras, números fora da faixa, linha vazia ou mais de um
+caractere, como `12`) são recusadas com a mensagem
+`Opcao invalida. Digite um numero de 0 a 2.` e a pergunta é repetida, sem
+alterar o estado do jogo.
+
+### Exemplo de uso (modo de teste)
+
+```
+=== FUTEBOL MIPS ===
+Modo de teste (sorteios fixos)? 1-Sim 2-Nao 0-Sair: 1
+
+=============================
+  TEMPO: 0 MIN
+  JOGADOR 0 x 0 COMPUTADOR
+  Cartoes amarelos: 0
+=============================
+
+> CONTRA-ATAQUE! A defesa adversaria esta desarrumada.
+1 - Tocar rapido (60%)
+2 - Chutar de longe (30%)
+Acao (0 = sair): 1
+
+>>> GOL LINDISSIMO DE PASSE!
+```
 
 ## Regras
 
-Cada partida tem seis turnos de 15 minutos. O sorteio da jogada vai de 0 a 99;
-a jogada tem sucesso quando esse valor e menor que sua chance.
+- A partida tem **6 turnos de 15 minutos**.
+- Em cada turno, o programa sorteia um lance e um número de 0 a 99. A jogada
+  escolhida dá certo quando **sorteio < chance da jogada**.
 
-| Lance | Jogada 1 | Jogada 2 |
+| Lance | Jogada 1 (segura) | Jogada 2 (arriscada) |
 | --- | --- | --- |
-| Contra-ataque | Tocar rapido (60%) | Chutar de longe (30%) |
-| Falta na entrada da area | Bater direto (40%) | Cruzar na area (50%) |
-| Ataque do adversario | Falta tatica (100%, recebe amarelo) | Desarme limpo (60%) |
-| Escanteio | Cobrar na area (40%) | Jogada ensaiada (55%) |
+| Contra-ataque | Tocar rápido (60%) | Chutar de longe (30%) |
+| Falta na entrada da área | Cruzar na área (55%) | Bater direto pro gol (35%) |
+| Ataque do adversário | Falta tática, com cartão amarelo (100%) | Tentar desarmar limpo (60%) |
+| Escanteio | Jogada ensaiada curta (55%) | Cobrar na área (35%) |
+| Rebote na entrada da área | Dominar e bater colocado (55%) | Chutar de primeira, voleio (35%) |
+| Contra-ataque do adversário | Puxar camisa, com cartão amarelo (100%) | Dar carrinho na bola (50%) |
 
-Uma falta tatica recebe cartao amarelo. O segundo amarelo resulta em expulsao,
-gol de penalti do adversario e zeragem dos cartoes. No ataque adversario, um
-desarme limpo bem-sucedido recupera a bola; se falhar, o adversario marca.
+- **Lances de ataque:** sucesso é gol do jogador.
+- **Lances de defesa** (ataque e contra-ataque do adversário): a jogada 1
+  para o ataque com falta e dá cartão amarelo; a jogada 2, se falhar, é gol do
+  adversário.
+- **Moral:** um gol com a jogada arriscada deixa a moral elevada e soma 20
+  pontos à chance do próximo lance; qualquer jogada que falha deixa a moral
+  baixa e tira 10 pontos do próximo lance. A chance final fica entre 0% e
+  100%, e o placar mostra o status da moral.
+- **Segundo amarelo:** expulsão definitiva. O adversário marca de pênalti e os
+  turnos restantes são simulados: em cada um, o adversário marca se o sorteio
+  for menor que 60.
+- Ao fim dos 90 minutos, o programa mostra o placar final e declara vitória,
+  derrota ou empate.
 
-Veja [docs/testes.md](docs/testes.md) para os cenarios reproduziveis e os
-resultados esperados.
+## Estrutura do repositório
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `src/FutebolMIPS.asm` | **Arquivo principal**: programa completo, com todos os procedimentos |
+| `src/funcoes/` | Procedimentos em arquivos separados, usados no desenvolvimento e nos testes de cada parte |
+| `docs/testes.md` | Testes reproduzíveis |
+
+### Procedimentos
+
+| Procedimento | Responsabilidade |
+| --- | --- |
+| `main` | Escolha do modo, laço dos 6 turnos e encerramento |
+| `lerOpcao` | Lê e valida a entrada (um dígito entre mínimo e máximo) |
+| `sortear` | Sorteio aleatório ou valor fixo do modo de teste |
+| `chanceDe` | Busca a chance na matriz `chances` e aplica a moral |
+| `jogarTurno` | Executa um turno: sorteia, mostra o lance, lê a jogada, aplica o resultado e atualiza a moral |
+| `aplicarResultado` | Narra o lance e atualiza gols e cartões no vetor `estado` |
+| `verificarExpulsao` | Verifica se o jogador recebeu o segundo amarelo |
+| `simularRestantePartida` | Simula os turnos restantes após a expulsão |
+| `imprimirPlacar` | Mostra tempo, placar, cartões e moral |
+| `imprimirPlacarBitmap` | Desenha o placar no Bitmap Display |
+| `desenhar` | Desenha um dígito no Bitmap Display |
+| `imprimirEvento` | Mostra o lance e as duas jogadas com suas chances |
+| `imprimirResultado` | Mostra vitória, derrota ou empate |
+
+### Estruturas de dados
+
+- `estado`: vetor com gols do jogador, gols do computador, cartões, tempo e moral.
+- `chances`: matriz 6 x 2 de probabilidades, indexada por lance e jogada.
+- `seq_evento` e `seq_sorteio`: vetores com os valores fixos do modo de teste.
+- `txt_evento`, `txt_jogada`, `txt_sucesso` e `txt_falha`: vetores de
+  endereços das mensagens.
+- `digitos`: padrões 3 x 5 dos dígitos de 0 a 9 e do X, usados no Bitmap Display.
+
+## Testes
+
+Os testes estão em [docs/testes.md](docs/testes.md). Para repeti-los, escolha
+o modo `1` no início: os lances e sorteios de cada turno vêm dos vetores
+`seq_evento = 0, 2, 1, 5, 4, 3` e `seq_sorteio = 59, 70, 45, 30, 25, 60`.
+
+## Limitações conhecidas
+
+- O texto do jogo fica no console do MARS; o Bitmap Display mostra apenas o placar.
+- O placar no Bitmap Display desenha um dígito por time, de 0 a 9.
+- O modo `2` usa uma semente fixa (12345), então as partidas desse modo se
+  repetem quando as mesmas jogadas são escolhidas.
+- O adversário não toma decisões: seus ataques dependem só do sorteio e de
+  chances fixas.
+- As entradas aceitam apenas um dígito; não há escolha de times nem de nomes.
