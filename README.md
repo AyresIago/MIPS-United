@@ -143,7 +143,7 @@ Os testes estão em [docs/testes.md](docs/testes.md). Para repeti-los, escolha
 o modo `1` no início: os lances e sorteios de cada turno vêm dos vetores
 `seq_evento = 0, 2, 1, 5, 4, 3` e `seq_sorteio = 59, 70, 45, 30, 25, 60`.
 ## Vídeo
-link:
+link: https://drive.google.com/drive/folders/1-YQWi6An8gXJ7UQq6H0mwI3Ng7pX3P9s?usp=drive_link .
 
 ## Participação dos Integrantes
 | Nome | RA | Contribuição |
